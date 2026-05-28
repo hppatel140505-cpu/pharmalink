@@ -1,0 +1,259 @@
+{% extends 'base_dealer.html' %}
+{% load static %}
+
+{% block title %}Manage Stock | PharmaLink{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="page-title mb-1">Manage Inventory Stock</h2>
+                <p class="text-muted">View, filter, and track medicine batches, quantities, and expiration statuses.</p>
+            </div>
+            <a href="{% url 'add_stock' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i> Add Stock Batch
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+        <form method="GET" action="{% url 'manage_stock' %}" class="row g-3 align-items-center">
+            <!-- Search -->
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" name="search" class="form-control bg-light border-0" placeholder="Search by medicine name, batch number..." value="{{ search_query }}">
+                </div>
+            </div>
+            
+            <!-- Quick Status Filters -->
+            <div class="col-md-5">
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'manage_stock' %}{% if search_query %}?search={{ search_query }}{% endif %}" 
+                       class="btn btn-sm {% if not status_filter %}btn-dark{% else %}btn-light text-muted{% endif %} rounded-pill px-3">
+                        All
+                    </a>
+                    <a href="{% url 'manage_stock' %}?status=active{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="btn btn-sm {% if status_filter == 'active' %}btn-success{% else %}btn-light text-muted{% endif %} rounded-pill px-3">
+                        Active
+                    </a>
+                    <a href="{% url 'manage_stock' %}?status=low_stock{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="btn btn-sm {% if status_filter == 'low_stock' %}btn-warning{% else %}btn-light text-muted{% endif %} rounded-pill px-3">
+                        Low Stock
+                    </a>
+                    <a href="{% url 'manage_stock' %}?status=expiring_soon{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="btn btn-sm {% if status_filter == 'expiring_soon' %}btn-orange{% else %}btn-light text-muted{% endif %} rounded-pill px-3"
+                       style="{% if status_filter == 'expiring_soon' %}background-color: #fd7e14; color: #fff; border-color: #fd7e14;{% endif %}">
+                        Expiring Soon
+                    </a>
+                    <a href="{% url 'manage_stock' %}?status=expired{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="btn btn-sm {% if status_filter == 'expired' %}btn-danger{% else %}btn-light text-muted{% endif %} rounded-pill px-3">
+                        Expired
+                    </a>
+                </div>
+            </div>
+
+            <!-- Submit & Reset Buttons -->
+            <div class="col-md-2 text-end">
+                <button type="submit" class="btn btn-light border-0 bg-light w-100">
+                    <i class="fas fa-filter me-2"></i> Apply
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Stock Table -->
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">Medicine Product</th>
+                    <th>Batch Number</th>
+                    <th>Quantity</th>
+                    <th>Mfg. Date</th>
+                    <th>Expiry Date</th>
+                    <th>Status</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stock in stocks %}
+                <tr {% if stock.is_expired %}class="table-danger-light"{% endif %}>
+                    <td class="ps-4">
+                        <div class="d-flex align-items-center">
+                            {% if stock.medicine.image %}
+                                <img src="{{ stock.medicine.image.url }}" class="rounded-3 me-3" width="45" height="45" style="object-fit: cover;" alt="{{ stock.medicine.name }}">
+                            {% else %}
+                                <div class="rounded-3 me-3 bg-light d-flex align-items-center justify-content-center text-primary fw-bold" style="width: 45px; height: 45px;">
+                                    {{ stock.medicine.name|slice:":1"|upper }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ stock.medicine.name }}</h6>
+                                <small class="text-muted">{{ stock.medicine.get_category_display }} | ₹{{ stock.medicine.price }}/unit</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="font-monospace fw-semibold">{{ stock.batch_number }}</span>
+                    </td>
+                    <td>
+                        <span class="fw-bold {% if stock.quantity <= 10 %}text-warning{% endif %}">
+                            {{ stock.quantity }}
+                        </span>
+                        {% if stock.quantity <= 10 %}
+                            <i class="fas fa-triangle-exclamation text-warning ms-1" title="Low Stock Warning"></i>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="text-muted">{{ stock.manufacturing_date|date:"d M Y"|default:"-" }}</span>
+                    </td>
+                    <td>
+                        <div class="fw-semibold {% if stock.is_expired %}text-danger{% elif stock.days_to_expiry <= 90 %}text-warning{% endif %}">
+                            {{ stock.expiry_date|date:"d M Y" }}
+                        </div>
+                        <small class="text-muted block-subtext">
+                            {% if stock.is_expired %}
+                                Expired {{ stock.days_to_expiry|stringformat:"i"|slice:"1:" }} days ago
+                            {% else %}
+                                {{ stock.days_to_expiry }} days left
+                            {% endif %}
+                        </small>
+                    </td>
+                    <td>
+                        {% if stock.is_expired %}
+                            <span class="badge badge-soft-danger">Expired</span>
+                        {% elif stock.days_to_expiry <= 90 %}
+                            <span class="badge badge-soft-orange" style="background-color: rgba(253, 126, 20, 0.1); color: #fd7e14;">Expiring Soon</span>
+                        {% elif stock.quantity <= 10 %}
+                            <span class="badge badge-soft-warning">Low Stock</span>
+                        {% else %}
+                            <span class="badge badge-soft-success">Active</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end pe-4">
+                        <div class="btn-group">
+                            <a href="{% url 'edit_stock' stock.id %}" class="btn btn-sm btn-light text-primary me-2" title="Edit Stock">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button type="button" class="btn btn-sm btn-light text-danger" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#deleteModal" 
+                                    data-stock-id="{{ stock.id }}"
+                                    data-med-name="{{ stock.medicine.name }}"
+                                    data-batch="{{ stock.batch_number }}"
+                                    title="Delete Stock">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5">
+                        <div class="text-muted">
+                            <i class="fas fa-boxes-stacked fa-3x mb-3 text-muted"></i>
+                            <p class="mb-1 fw-semibold">No stock records found.</p>
+                            <p class="small text-muted mb-3">Try adjusting your filters or add a new stock batch to your catalog.</p>
+                            <a href="{% url 'add_stock' %}" class="btn btn-sm btn-primary">Add Your First Stock Batch</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% if stocks %}
+    <!-- Footer Counts -->
+    <div class="card-footer bg-transparent border-0 p-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <p class="mb-0 text-muted small">Showing {{ stocks.count }} stock batches</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Custom Soft Badges CSS -->
+<style>
+    .badge-soft-success {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+        border: none;
+    }
+    .badge-soft-warning {
+        background-color: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+        border: none;
+    }
+    .badge-soft-danger {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+        border: none;
+    }
+    .table-danger-light {
+        background-color: rgba(220, 53, 69, 0.02) !important;
+    }
+    .block-subtext {
+        font-size: 0.75rem;
+        display: block;
+    }
+</style>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" id="deleteModalLabel text-danger">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-3">
+                <p>Are you sure you want to delete the stock batch <strong id="modalBatchNum" class="text-primary"></strong> for <strong id="modalMedName"></strong>?</p>
+                <p class="text-danger small mb-0"><i class="fas fa-triangle-exclamation me-1"></i> This action cannot be undone and will permanently remove this batch from your inventory.</p>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <form id="deleteForm" method="POST" action="">
+                    {% csrf_token %}
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger px-4">Delete Permanently</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const deleteModal = document.getElementById('deleteModal');
+        if (deleteModal) {
+            deleteModal.addEventListener('show.bs.modal', function (event) {
+                // Button that triggered the modal
+                const button = event.relatedTarget;
+                
+                // Extract info from data-bs-* attributes
+                const stockId = button.getAttribute('data-stock-id');
+                const medName = button.getAttribute('data-med-name');
+                const batchNum = button.getAttribute('data-batch');
+                
+                // Update the modal's content.
+                const modalMedName = deleteModal.querySelector('#modalMedName');
+                const modalBatchNum = deleteModal.querySelector('#modalBatchNum');
+                const deleteForm = deleteModal.querySelector('#deleteForm');
+                
+                modalMedName.textContent = medName;
+                modalBatchNum.textContent = batchNum;
+                
+                // Set the correct form action URL
+                deleteForm.action = `/dashboard/delete-stock/${stockId}/`;
+            });
+        }
+    });
+</script>
+{% endblock %}

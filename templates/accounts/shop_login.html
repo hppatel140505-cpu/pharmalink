@@ -1,0 +1,331 @@
+{% extends 'base_shop.html' %}
+{% load static %}
+
+{% block title %}Customer Login | PharmaLink{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Page wrapper with animated gradient ── */
+    .auth-page-wrapper {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 16px;
+        background: linear-gradient(135deg, #f0f4ff 0%, #fdf2ff 50%, #f0fff4 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* decorative blobs */
+    .auth-page-wrapper::before,
+    .auth-page-wrapper::after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.35;
+        animation: blobFloat 8s ease-in-out infinite alternate;
+    }
+    .auth-page-wrapper::before {
+        width: 420px; height: 420px;
+        background: radial-gradient(circle, #a78bfa, #818cf8);
+        top: -120px; left: -80px;
+    }
+    .auth-page-wrapper::after {
+        width: 320px; height: 320px;
+        background: radial-gradient(circle, #34d399, #06b6d4);
+        bottom: -80px; right: -60px;
+        animation-delay: 3s;
+    }
+
+    @keyframes blobFloat {
+        from { transform: translate(0, 0) scale(1); }
+        to   { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    /* ── Auth Card ── */
+    .auth-card {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,0.7);
+        border-radius: 28px;
+        padding: 50px 44px;
+        width: 100%;
+        max-width: 460px;
+        box-shadow: 0 20px 60px rgba(100, 100, 160, 0.15);
+        position: relative;
+        z-index: 1;
+        animation: slideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Brand Logo area ── */
+    .auth-brand {
+        text-align: center;
+        margin-bottom: 36px;
+    }
+    .auth-brand .icon-bubble {
+        width: 72px; height: 72px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #4361ee, #7c3aed);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: #fff;
+        margin-bottom: 18px;
+        box-shadow: 0 12px 30px rgba(67,97,238,0.35);
+    }
+    .auth-brand h2 {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        font-size: 1.85rem;
+        color: #1e1b4b;
+        margin-bottom: 6px;
+    }
+    .auth-brand p {
+        color: #6b7280;
+        font-size: 0.93rem;
+    }
+
+    /* ── Form Fields ── */
+    .field-group {
+        margin-bottom: 20px;
+    }
+    .field-label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #9ca3af;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+    .input-shell {
+        display: flex;
+        align-items: center;
+        background: #f3f4f6;
+        border: 2px solid transparent;
+        border-radius: 14px;
+        padding: 4px 16px;
+        transition: all 0.25s ease;
+    }
+    .input-shell:focus-within {
+        background: #fff;
+        border-color: #4361ee;
+        box-shadow: 0 0 0 4px rgba(67,97,238,0.12);
+    }
+    .input-shell i {
+        color: #9ca3af;
+        font-size: 0.95rem;
+        min-width: 20px;
+        transition: color 0.25s;
+    }
+    .input-shell:focus-within i {
+        color: #4361ee;
+    }
+    .input-shell input {
+        border: none;
+        background: transparent;
+        padding: 14px 10px;
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: #1f2937;
+        width: 100%;
+        outline: none;
+    }
+    .input-shell input::placeholder {
+        color: #d1d5db;
+        font-weight: 400;
+    }
+
+    /* ── Divider ── */
+    .form-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 8px 0 20px;
+        color: #d1d5db;
+        font-size: 0.82rem;
+    }
+    .form-divider::before, .form-divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #e5e7eb;
+    }
+
+    /* ── Submit Button ── */
+    .btn-auth {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #4361ee, #7c3aed);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        box-shadow: 0 10px 28px rgba(67,97,238,0.35);
+        transition: all 0.3s ease;
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .btn-auth:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 18px 36px rgba(67,97,238,0.4);
+    }
+    .btn-auth:active { transform: translateY(0); }
+
+    /* ── Footer text ── */
+    .auth-footer {
+        text-align: center;
+        margin-top: 28px;
+        font-size: 0.9rem;
+        color: #6b7280;
+    }
+    .auth-footer a {
+        color: #4361ee;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .auth-footer a:hover { text-decoration: underline; }
+
+    /* ── Alerts ── */
+    .auth-alert {
+        border-radius: 12px;
+        border: none;
+        font-size: 0.88rem;
+        margin-bottom: 20px;
+        padding: 14px 18px;
+    }
+
+    /* ── Dealer link pill ── */
+    .dealer-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #f3f4f6;
+        border: 1px solid #e5e7eb;
+        border-radius: 50px;
+        padding: 8px 18px;
+        font-size: 0.82rem;
+        color: #6b7280;
+        text-decoration: none;
+        transition: all 0.25s;
+        margin-top: 10px;
+    }
+    .dealer-pill:hover {
+        background: #ede9fe;
+        border-color: #7c3aed;
+        color: #7c3aed;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+    <div class="auth-card">
+
+        <!-- Brand -->
+        <div class="auth-brand">
+            <div class="icon-bubble">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <h2>Welcome Back!</h2>
+            <p>Sign in to your PharmaLink account</p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert auth-alert alert-{{ message.tags }}">
+                    <i class="fas fa-info-circle me-2"></i>{{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Login Form -->
+        <form method="POST" id="shopLoginForm" novalidate>
+            {% csrf_token %}
+
+            <!-- Username -->
+            <div class="field-group">
+                <label class="field-label" for="id_login_username">Username</label>
+                <div class="input-shell">
+                    <i class="fas fa-user"></i>
+                    <input
+                        type="text"
+                        id="id_login_username"
+                        name="username"
+                        placeholder="your_username"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="field-group">
+                <label class="field-label" for="id_login_password">Password</label>
+                <div class="input-shell">
+                    <i class="fas fa-lock"></i>
+                    <input
+                        type="password"
+                        id="id_login_password"
+                        name="password"
+                        placeholder="••••••••"
+                        required
+                        autocomplete="current-password"
+                    >
+                    <!-- Toggle password visibility -->
+                    <i class="fas fa-eye-slash ms-2" id="toggleLoginPwd"
+                       style="cursor:pointer; color:#9ca3af;"
+                       title="Show/Hide password"></i>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-auth">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+            </button>
+        </form>
+
+        <!-- Footer links -->
+        <div class="auth-footer">
+            <p class="mb-2">
+                New here?
+                <a href="{% url 'shop_signup' %}">Create an account</a>
+            </p>
+            <a href="{% url 'dealer_login' %}" class="dealer-pill">
+                <i class="fas fa-store"></i> Are you a Dealer? Login here
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle password visibility
+    const toggleBtn = document.getElementById('toggleLoginPwd');
+    const pwdInput  = document.getElementById('id_login_password');
+
+    toggleBtn.addEventListener('click', () => {
+        const isHidden = pwdInput.type === 'password';
+        pwdInput.type = isHidden ? 'text' : 'password';
+        toggleBtn.classList.toggle('fa-eye-slash', !isHidden);
+        toggleBtn.classList.toggle('fa-eye', isHidden);
+    });
+</script>
+{% endblock %}

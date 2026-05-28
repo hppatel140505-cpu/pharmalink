@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery - Order #{{ order.id }}</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .navbar-custom {
+            background-color: #ffffff;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+        }
+        .navbar-brand {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            color: #4361ee !important;
+        }
+        .card-custom {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+            overflow: hidden;
+        }
+        .action-card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(67,97,238,0.1);
+            background: linear-gradient(145deg, #ffffff, #f8f9fa);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Simple Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom mb-4 py-3">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'delivery_dashboard' %}">
+                <i class="fas fa-truck-fast me-2"></i> Delivery Portal
+            </a>
+            <div class="d-flex align-items-center">
+                <span class="me-3 fw-semibold text-muted d-none d-sm-inline">
+                    <i class="fas fa-user-circle me-1"></i> {{ request.user.username }}
+                </span>
+                <a href="{% url 'delivery_logout' %}" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                    <i class="fas fa-sign-out-alt me-1"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4 mb-5">
+        <div class="mb-4">
+            <a href="{% url 'delivery_dashboard' %}" class="btn btn-light rounded-pill border shadow-sm">
+                <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+            </a>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card card-custom mb-4">
+                    <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold"><i class="fas fa-file-invoice me-2 text-primary"></i>Order #ORD-{{ order.id|stringformat:"04d" }}</h5>
+                        <span class="badge rounded-pill px-3 py-2
+                                {% if order.status == 'prepared' %}bg-primary bg-opacity-10 text-primary
+                                {% elif order.status == 'out_for_delivery' %}bg-info bg-opacity-10 text-info
+                                {% elif order.status == 'completed' %}bg-success bg-opacity-10 text-success
+                                {% else %}bg-dark bg-opacity-10 text-dark{% endif %}">
+                                <i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i> {{ order.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded">
+                                    <span class="d-block text-muted small text-uppercase fw-bold mb-1">Customer</span>
+                                    <div class="fw-bold fs-5 text-dark"><i class="fas fa-store me-2 text-primary"></i>{{ order.customer.profile.shop_name|default:order.customer.first_name }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded">
+                                    <span class="d-block text-muted small text-uppercase fw-bold mb-1">Phone Number</span>
+                                    <div class="fw-bold fs-5 text-dark">
+                                        <a href="tel:{{ order.phone }}" class="text-decoration-none text-success"><i class="fas fa-phone-alt me-2"></i>{{ order.phone }}</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="p-3 bg-light rounded border-start border-4 border-warning">
+                                    <span class="d-block text-muted small text-uppercase fw-bold mb-1">Delivery Address</span>
+                                    <div class="fw-semibold text-dark fs-6"><i class="fas fa-map-location-dot me-2 text-warning"></i>{{ order.shipping_address }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-custom">
+                    <div class="card-header bg-white border-bottom p-4">
+                        <h6 class="mb-0 fw-bold text-muted text-uppercase">Packages to Deliver</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <ul class="list-group list-group-flush">
+                            {% for item in order.items.all %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 text-primary rounded d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                        <i class="fas fa-box"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0 fw-bold">{{ item.medicine.name }}</h6>
+                                    </div>
+                                </div>
+                                <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">Qty: {{ item.quantity }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card action-card">
+                    <div class="card-body p-4 text-center">
+                        <div class="mb-4">
+                            {% if order.status == 'prepared' %}
+                                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+                                    <i class="fas fa-route fa-2x"></i>
+                                </div>
+                                <h4 class="fw-bold">Ready to Go?</h4>
+                                <p class="text-muted small">Update the status once you have picked up the order and started the delivery trip.</p>
+                            {% elif order.status == 'out_for_delivery' %}
+                                <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+                                    <i class="fas fa-home fa-2x"></i>
+                                </div>
+                                <h4 class="fw-bold">Reached Destination?</h4>
+                                <p class="text-muted small">Update the status only after handing over the packages to the customer.</p>
+                            {% elif order.status == 'completed' %}
+                                <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+                                    <i class="fas fa-check fa-3x"></i>
+                                </div>
+                                <h4 class="fw-bold text-success">Delivery Complete</h4>
+                                <p class="text-muted small">Great job! This order has been successfully delivered.</p>
+                            {% endif %}
+                        </div>
+
+                        <form method="POST" action="{% url 'update_delivery_status' order.id %}">
+                            {% csrf_token %}
+                            {% if order.status == 'prepared' %}
+                                <input type="hidden" name="action" value="out_for_delivery">
+                                <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm" style="transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                                    <i class="fas fa-truck-fast me-2"></i> Start Delivery
+                                </button>
+                            {% elif order.status == 'out_for_delivery' %}
+                                <input type="hidden" name="action" value="completed">
+                                <button type="submit" class="btn btn-success w-100 py-3 rounded-pill fw-bold shadow-sm" style="transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                                    <i class="fas fa-box-open me-2"></i> Handover Complete
+                                </button>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

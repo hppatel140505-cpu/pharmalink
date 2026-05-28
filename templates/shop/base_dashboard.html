@@ -1,0 +1,170 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Shop Partner Dashboard | PharmaLink{% endblock %}</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS (v1.2) -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.2">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'shop_dashboard' %}" class="logo">
+                <i class="fas fa-prescription-bottle-alt me-2"></i>PharmaLink
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <!-- Dashboard Home Overview -->
+            <div class="nav-item">
+                <a href="{% url 'shop_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'shop_dashboard' %}active{% endif %}">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+            </div>
+            
+            <!-- Procure Medicines Catalog -->
+            <div class="nav-item">
+                <a href="{% url 'medicines_list' %}" class="nav-link {% if request.resolver_match.url_name == 'medicines_list' %}active{% endif %}">
+                    <i class="fas fa-prescription-bottle-alt"></i> Procure Catalog
+                </a>
+            </div>
+
+            <!-- Active Cart -->
+            <div class="nav-item">
+                <a href="{% url 'cart_detail' %}" class="nav-link {% if request.resolver_match.url_name == 'cart_detail' %}active{% endif %}">
+                    <i class="fas fa-shopping-cart"></i> Active Cart
+                    <span class="badge bg-primary rounded-pill ms-auto px-2 py-1 small">
+                        {% if request.session.cart %}{{ request.session.cart.keys|length }}{% else %}0{% endif %}
+                    </span>
+                </a>
+            </div>
+
+            <!-- Procurement Orders History -->
+            <div class="nav-item">
+                <a href="{% url 'my_orders' %}" class="nav-link {% if request.resolver_match.url_name == 'my_orders' or request.resolver_match.url_name == 'order_detail' %}active{% endif %}">
+                    <i class="fas fa-boxes-packing"></i> B2B Orders
+                </a>
+            </div>
+
+            <!-- Profile Page -->
+            <div class="nav-item">
+                <a href="{% url 'shop_profile' %}" class="nav-link {% if request.resolver_match.url_name == 'shop_profile' %}active{% endif %}">
+                    <i class="fas fa-user-circle"></i> My Profile
+                </a>
+            </div>
+
+            <div class="nav-item mt-4">
+                <hr class="mx-3">
+                <small class="text-muted mx-3 d-block mb-2">STOREFRONT</small>
+            </div>
+
+            <!-- Return to Retail Front -->
+            <div class="nav-item">
+                <a href="{% url 'shop_home' %}" class="nav-link">
+                    <i class="fas fa-store"></i> Shop Home
+                </a>
+            </div>
+
+            <!-- Customer Log Out -->
+            <div class="nav-item">
+                <a href="{% url 'shop_logout' %}" class="nav-link text-danger">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div id="main-wrapper">
+        
+        <!-- Top Navbar -->
+        <header class="top-navbar">
+            <div class="d-flex align-items-center">
+                <!-- Mobile Sidebar Toggle -->
+                <button class="btn btn-light d-lg-none me-3" id="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <!-- Search bar -->
+                <div class="search-bar d-none d-md-block">
+                    <div class="input-group">
+                        <span class="input-group-text border-0 bg-transparent text-muted">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" class="form-control" placeholder="Search orders, medicines...">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex align-items-center">
+                <!-- Return to Retail Shop Button -->
+                <a href="{% url 'shop_home' %}" class="btn btn-light rounded-pill btn-sm px-3 me-3 d-none d-sm-inline-flex align-items-center fw-semibold">
+                    <i class="fas fa-store me-2 text-primary"></i> Return to Shop
+                </a>
+
+                <!-- Profile Dropdown -->
+                <div class="dropdown">
+                    <button class="btn btn-light d-flex align-items-center p-1 rounded-pill pe-3" type="button" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name={{ request.user.first_name|default:request.user.username }}&background=4361ee&color=fff" class="rounded-circle me-2" width="32" height="32" alt="Profile">
+                        <span class="small fw-semibold">{{ request.user.first_name|default:request.user.username }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                        <li><a class="dropdown-item py-2" href="{% url 'shop_profile' %}"><i class="fas fa-user-circle me-2"></i> My Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="{% url 'shop_logout' %}"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content Body -->
+        <main class="content-body">
+            <div class="container-fluid">
+                
+                <!-- Alert Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% block dashboard_content %}
+                <!-- Child templates (dashboard overview, orders, details) inject content here -->
+                {% endblock %}
+            </div>
+        </main>
+        
+        <!-- B2B Portal Footer -->
+        <footer class="text-center py-4 text-muted small">
+            &copy; 2026 PharmaLink B2B Partner Portal. All rights reserved.
+        </footer>
+    </div>
+
+    <!-- Bootstrap 5 Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

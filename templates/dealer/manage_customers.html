@@ -1,0 +1,112 @@
+{% extends 'base_dealer.html' %}
+{% load static %}
+
+{% block title %}Manage Medical Stores | PharmaLink{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="page-title mb-1">Medical Stores & Clients</h2>
+                <p class="text-muted">View and manage the registered medical shops and pharmacies.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+        <div class="row g-3">
+            <div class="col-md-8">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" class="form-control bg-light border-0" placeholder="Search by shop name, owner name, email or phone...">
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <button class="btn btn-outline-secondary w-100 border-0 bg-light">
+                    <i class="fas fa-filter me-2"></i> Filter Clients
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Customers Table -->
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">Shop Details</th>
+                    <th>Owner Name</th>
+                    <th>Contact Info</th>
+                    <th>Status</th>
+                    <th class="text-end pe-4">Joined Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-3 me-3 bg-primary bg-opacity-10 d-flex align-items-center justify-content-center text-primary fw-bold" style="width: 50px; height: 50px;">
+                                <i class="fas fa-store"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ customer.shop_name|default:"Unnamed Shop" }}</h6>
+                                <small class="text-muted text-truncate d-inline-block" style="max-width: 200px;">
+                                    <i class="fas fa-map-marker-alt me-1"></i> {{ customer.address|default:"No address provided" }}
+                                </small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="fw-semibold">{{ customer.user.first_name }} {{ customer.user.last_name }}</span>
+                        <br>
+                        <small class="text-muted">@{{ customer.user.username }}</small>
+                    </td>
+                    <td>
+                        <div><i class="fas fa-envelope text-muted me-1"></i> {{ customer.user.email }}</div>
+                        <div class="mt-1"><i class="fas fa-phone text-muted me-1"></i> {{ customer.phone|default:"N/A" }}</div>
+                    </td>
+                    <td>
+                        <span class="badge badge-soft-success">Active</span>
+                    </td>
+                    <td class="text-end pe-4 text-muted">
+                        {{ customer.user.date_joined|date:"d M, Y" }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5">
+                        <div class="text-muted">
+                            <i class="fas fa-users-slash fa-3x mb-3"></i>
+                            <p>No medical shop clients have registered yet.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% if customers %}
+    <!-- Pagination -->
+    <div class="card-footer bg-transparent border-0 p-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <p class="mb-0 text-muted small">Total: {{ customers.count }} medical shops</p>
+            <nav aria-label="Page navigation">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item disabled"><a class="page-link border-0" href="#"><i class="fas fa-chevron-left"></i></a></li>
+                    <li class="page-item active"><a class="page-link border-0" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link border-0" href="#"><i class="fas fa-chevron-right"></i></a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

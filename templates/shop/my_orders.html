@@ -1,0 +1,79 @@
+{% extends 'shop/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}My Procurement Orders | PharmaLink{% endblock %}
+
+{% block dashboard_content %}
+<div class="row">
+    <!-- Header -->
+    <div class="col-12 mb-4">
+        <h2 class="fw-bold text-dark"><i class="fas fa-boxes-packing text-primary me-2"></i>My Procurement Orders</h2>
+        <p class="text-muted">Track bulk pharmacy order statuses, review past purchases, and manage invoices.</p>
+    </div>
+
+    <!-- Orders Table List -->
+    <div class="col-12">
+        {% if orders %}
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light bg-opacity-50">
+                        <tr>
+                            <th class="ps-4 py-3 text-uppercase fs-7 text-muted" style="font-size: 0.75rem;">Order ID</th>
+                            <th class="py-3 text-uppercase fs-7 text-muted" style="font-size: 0.75rem;">Date Ordered</th>
+                            <th class="py-3 text-uppercase fs-7 text-muted" style="font-size: 0.75rem;">Total Amount</th>
+                            <th class="py-3 text-uppercase fs-7 text-muted" style="font-size: 0.75rem;">Status</th>
+                            <th class="pe-4 py-3 text-end" style="width: 150px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td class="ps-4 py-3 font-monospace fw-bold text-dark">
+                                #ORD-{{ order.id|stringformat:"05d" }}
+                            </td>
+                            <td class="py-3 text-muted small">
+                                {{ order.created_at|date:"d M Y, h:i A" }}
+                            </td>
+                            <td class="py-3 fw-bold text-dark">
+                                ₹{{ order.total_amount }}
+                            </td>
+                            <td class="py-3">
+                                {% if order.status == 'pending' %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 rounded-pill small"><i class="far fa-clock me-1"></i> Pending Shipment</span>
+                                {% elif order.status == 'prepared' %}
+                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill small"><i class="fas fa-box-open me-1"></i> Prepared</span>
+                                {% elif order.status == 'out_for_delivery' %}
+                                    <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-pill small"><i class="fas fa-truck me-1"></i> Out for Delivery</span>
+                                {% elif order.status == 'completed' %}
+                                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill small"><i class="far fa-circle-check me-1"></i> Delivered</span>
+                                {% else %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill small"><i class="far fa-circle-xmark me-1"></i> Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td class="pe-4 py-3 text-end">
+                                <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-outline-primary px-3 rounded-pill">
+                                    Details <i class="fas fa-arrow-right ms-1 small"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="card border-0 shadow-sm py-5 text-center rounded-4">
+            <div class="card-body">
+                <div class="mb-4">
+                    <i class="fas fa-boxes-packing fa-4x text-muted opacity-30"></i>
+                </div>
+                <h4 class="fw-bold">No orders placed yet</h4>
+                <p class="text-muted small mb-4">You haven't ordered any medicine batches yet. Browse our medicine catalog to make your first procure.</p>
+                <a href="{% url 'medicines_list' %}" class="btn btn-primary px-4 rounded-pill">Procure Medicines</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

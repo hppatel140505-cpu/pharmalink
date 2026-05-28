@@ -1,0 +1,259 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dealer Dashboard | PharmaLink{% endblock %}</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS (v1.2) -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.2">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'dealer_dashboard' %}" class="logo">
+                <i class="fas fa-prescription-bottle-alt me-2"></i>PharmaLink
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-item">
+                <a href="{% url 'dealer_dashboard' %}" class="nav-link active">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+            </div>
+             <!-- Manage Medicines with Sub-menu -->
+            <div class="nav-item">
+                <a href="#medicineSubmenu" data-bs-toggle="collapse" class="nav-link">
+                    <i class="fas fa-capsules"></i> Medicines
+                </a>
+                <div class="collapse" id="medicineSubmenu">
+                    <ul class="sub-menu">
+                        <li><a href="{% url 'add_medicine' %}" class="sub-link">Add Medicine</a></li>
+                        <li><a href="{% url 'manage_medicines' %}" class="sub-link">View Medicines</a></li>
+                        <li><a href="#" class="sub-link">Categories</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="nav-item">
+                <a href="#inventorySubmenu" data-bs-toggle="collapse" class="nav-link">
+                    <i class="fas fa-boxes-stacked"></i> Inventory
+                </a>
+                <div class="collapse" id="inventorySubmenu">
+                    <ul class="sub-menu">
+                        <li><a href="{% url 'add_stock' %}" class="sub-link">Add Stock</a></li>
+                        <li><a href="{% url 'manage_stock' %}" class="sub-link">Stock</a></li>
+                        <li><a href="{% url 'manage_stock' %}?status=expiring_soon" class="sub-link">Expiry Alert</a></li>
+                        <li><a href="{% url 'manage_stock' %}?status=low_stock" class="sub-link">Low Stock</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="nav-item">
+                <a href="#ordersSubmenu" data-bs-toggle="collapse" class="nav-link">
+                    <i class="fas fa-cart-shopping"></i>Orders
+                </a>
+                <div class="collapse" id="ordersSubmenu">
+                    <ul class="sub-menu">
+                        <li><a href="{% url 'manage_orders' %}?status=pending" class="sub-link">Pending Orders</a></li>
+                        <li><a href="{% url 'manage_orders' %}?status=completed" class="sub-link">Completed Orders</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="nav-item">
+                <a href="#customersSubmenu" data-bs-toggle="collapse" class="nav-link">
+                    <i class="fas fa-hospital-user"></i>Customers
+                </a>
+                <div class="collapse" id="customersSubmenu">
+                    <ul class="sub-menu">
+                        <li><a href="{% url 'manage_customers' %}" class="sub-link">Medical Stores</a></li>
+                        <li><a href="#" class="sub-link">Hospitals</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="nav-item">
+                <a href="#reportsSubmenu" data-bs-toggle="collapse" class="nav-link">
+                    <i class="fas fa-chart-column"></i>Reports
+                </a>
+                <div class="collapse" id="reportsSubmenu">
+                    <ul class="sub-menu">
+                        <li><a href="{% url 'dealer_reports' %}" class="sub-link">Sales Report</a></li>
+                        <li><a href="{% url 'dealer_reports' %}" class="sub-link">Revenue</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="nav-item mt-4">
+                <hr class="mx-3">
+                <small class="text-muted mx-3 d-block mb-2">SYSTEM</small>
+            </div>
+            <div class="nav-item">
+                <a href="#settingsSubmenu" data-bs-toggle="collapse" class="nav-link">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+                <div class="collapse" id="settingsSubmenu">
+                    <ul class="sub-menu">
+                        <li><a href="{% url 'dealer_profile' %}" class="sub-link">Profile</a></li>
+                        <li><a href="#" class="sub-link">Change Password</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'dealer_logout' %}" class="nav-link text-danger">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div id="main-wrapper">
+        
+        <!-- Top Navbar -->
+        <header class="top-navbar">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-light d-lg-none me-3" id="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="search-bar d-none d-md-block">
+                    <div class="input-group">
+                        <span class="input-group-text border-0 bg-transparent text-muted">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" class="form-control" placeholder="Search medicines, orders...">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex align-items-center">
+                <div class="dropdown me-3">
+                    <button class="btn btn-light rounded-circle p-2 position-relative" type="button">
+                        <i class="far fa-bell"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+                    </button>
+                </div>
+                
+                <div class="dropdown">
+                    <button class="btn btn-light d-flex align-items-center p-1 rounded-pill pe-3" type="button" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name={{ request.user.first_name|default:request.user.username }}&background=4361ee&color=fff" class="rounded-circle me-2" width="32" height="32" alt="Profile">
+                        <span class="small fw-semibold">{{ request.user.get_full_name|default:request.user.username }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                        <li><a class="dropdown-item" href="{% url 'dealer_profile' %}"><i class="fas fa-user-circle me-2"></i> Profile</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-sliders-h me-2"></i> Preferences</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{% url 'dealer_logout' %}"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <main class="content-body">
+            <div class="container-fluid">
+                
+                <!-- Alert Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% block content %}
+                <!-- This is where the page content will go -->
+                <div class="row">
+                    <div class="col-12">
+                        <h2 class="page-title">Welcome back, Dealer!</h2>
+                        <p class="text-muted">Here is what's happening with your pharmacy today.</p>
+                    </div>
+                </div>
+                
+                <!-- Placeholder Stats -->
+                <div class="row g-4 mt-2">
+                    <div class="col-md-3">
+                        <div class="card p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">Total Orders</h6>
+                                    <h3 class="mb-0">1,284</h3>
+                                </div>
+                                <div class="bg-primary bg-opacity-10 p-3 rounded-3 text-primary">
+                                    <i class="fas fa-shopping-bag fa-lg"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">Revenue</h6>
+                                    <h3 class="mb-0">$42,500</h3>
+                                </div>
+                                <div class="bg-success bg-opacity-10 p-3 rounded-3 text-success">
+                                    <i class="fas fa-dollar-sign fa-lg"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">Medicines</h6>
+                                    <h3 class="mb-0">450</h3>
+                                </div>
+                                <div class="bg-info bg-opacity-10 p-3 rounded-3 text-info">
+                                    <i class="fas fa-pills fa-lg"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">Alerts</h6>
+                                    <h3 class="mb-0">12</h3>
+                                </div>
+                                <div class="bg-danger bg-opacity-10 p-3 rounded-3 text-danger">
+                                    <i class="fas fa-exclamation-triangle fa-lg"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endblock %}
+            </div>
+        </main>
+        
+        <footer class="text-center py-4 text-muted small">
+            &copy; 2026 PharmaLink System. All rights reserved.
+        </footer>
+    </div>
+
+    <!-- Bootstrap 5 Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

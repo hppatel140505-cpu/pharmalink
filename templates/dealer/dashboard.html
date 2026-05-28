@@ -1,0 +1,193 @@
+{% extends 'base_dealer.html' %}
+{% load static %}
+
+{% block title %}Dealer Dashboard | PharmaLink{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="page-title mb-1">Dealer Dashboard</h2>
+        <p class="text-muted">Welcome back! Here's an overview of your pharmacy's performance.</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<style>
+    .hover-card { transition: all 0.3s ease; border-radius: 20px; border: 1px solid rgba(0,0,0,0.05); }
+    .hover-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.08) !important; }
+    .icon-box { width: 55px; height: 55px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+</style>
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card p-4 h-100 shadow-sm hover-card">
+            <div class="d-flex align-items-center mb-3">
+                <div class="bg-primary bg-gradient p-3 rounded-circle text-white me-3 shadow-sm icon-box">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted mb-1 text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Total Orders</h6>
+                    <h3 class="mb-0 fw-bold">{{ total_orders }}</h3>
+                </div>
+            </div>
+            <div class="d-flex align-items-center">
+                <span class="text-muted small"><i class="fas fa-chart-line me-1 text-primary"></i> lifetime total</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card p-4 h-100 shadow-sm hover-card">
+            <div class="d-flex align-items-center mb-3">
+                <div class="bg-success bg-gradient p-3 rounded-circle text-white me-3 shadow-sm icon-box">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted mb-1 text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.5px;">30-Day Revenue</h6>
+                    <h3 class="mb-0 fw-bold">₹{{ monthly_revenue|floatformat:2 }}</h3>
+                </div>
+            </div>
+            <div class="d-flex align-items-center">
+                <span class="text-muted small"><i class="fas fa-arrow-trend-up me-1 text-success"></i> from completed</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card p-4 h-100 shadow-sm hover-card">
+            <div class="d-flex align-items-center mb-3">
+                <div class="bg-info bg-gradient p-3 rounded-circle text-white me-3 shadow-sm icon-box">
+                    <i class="fas fa-pills"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted mb-1 text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Active Medicines</h6>
+                    <h3 class="mb-0 fw-bold">{{ active_medicines }}</h3>
+                </div>
+            </div>
+            <div class="d-flex align-items-center">
+                <span class="text-muted small"><i class="fas fa-box-open me-1 text-info"></i> in catalog</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card p-4 h-100 shadow-sm hover-card">
+            <div class="d-flex align-items-center mb-3">
+                <div class="bg-danger bg-gradient p-3 rounded-circle text-white me-3 shadow-sm icon-box">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted mb-1 text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Low Stock Alerts</h6>
+                    <h3 class="mb-0 fw-bold">{{ low_stock_count }}</h3>
+                </div>
+            </div>
+            <div class="d-flex align-items-center">
+                {% if low_stock_count > 0 %}
+                <span class="text-danger small fw-semibold">Action Required</span>
+                {% else %}
+                <span class="text-success small fw-semibold">All Good</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Orders Table -->
+    <div class="col-lg-8">
+        <div class="card h-100 shadow-sm border-0" style="border-radius: 20px;">
+            <div class="card-header bg-white border-bottom-0 p-4 d-flex justify-content-between align-items-center rounded-top" style="border-radius: 20px;">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-clipboard-list me-2 text-primary"></i>Recent Orders</h5>
+                <a href="#" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold">View All</a>
+            </div>
+            <div class="table-responsive px-4 pb-4">
+                <table class="table table-hover align-middle">
+                    <thead class="text-muted small text-uppercase" style="letter-spacing: 0.5px;">
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr style="cursor: pointer;" onclick="window.location='{% url 'dealer_order_detail' order.id %}'">
+                            <td><span class="fw-bold text-dark">#ORD-{{ order.id|stringformat:"04d" }}</span></td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center fw-bold text-primary me-2" style="width: 32px; height: 32px;">
+                                        {{ order.customer.first_name|first|upper }}
+                                    </div>
+                                    {{ order.customer.first_name }} {{ order.customer.last_name }}
+                                </div>
+                            </td>
+                            <td class="text-muted">{{ order.created_at|date:"d M, Y" }}</td>
+                            <td class="fw-semibold">₹{{ order.total_amount }}</td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-2 
+                                    {% if order.status == 'completed' %}bg-success bg-opacity-10 text-success
+                                    {% elif order.status == 'pending' %}bg-warning bg-opacity-10 text-warning
+                                    {% elif order.status == 'prepared' %}bg-primary bg-opacity-10 text-primary
+                                    {% elif order.status == 'out_for_delivery' %}bg-info bg-opacity-10 text-info
+                                    {% else %}bg-danger bg-opacity-10 text-danger{% endif %}">
+                                    <i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i> {{ order.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'dealer_order_detail' order.id %}" class="btn btn-sm btn-light rounded-circle shadow-sm" style="width: 32px; height: 32px; padding: 5px;"><i class="fas fa-chevron-right text-primary"></i></a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fas fa-box-open fa-3x mb-3 opacity-25"></i>
+                                <p>No recent orders found.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventory Summary / Low Stock -->
+    <div class="col-lg-4">
+        <div class="card h-100 shadow-sm border-0" style="border-radius: 20px;">
+            <div class="card-header bg-white border-bottom-0 p-4 rounded-top" style="border-radius: 20px;">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-triangle-exclamation me-2 text-danger"></i>Low Stock Items</h5>
+            </div>
+            <div class="card-body p-0 px-4 pb-4">
+                <div class="list-group list-group-flush">
+                    {% for item in low_stock_items %}
+                    <div class="list-group-item px-0 border-0 mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-danger bg-opacity-10 p-2 rounded me-3 text-danger">
+                                    <i class="fas fa-pills"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-semibold">{{ item.medicine.name }}</h6>
+                                    <small class="text-muted">Batch: {{ item.batch_number }} | Stock: {{ item.quantity }} Units</small>
+                                </div>
+                            </div>
+                            <span class="text-danger small fw-bold">Critical</span>
+                        </div>
+                        <div class="progress mt-2" style="height: 5px;">
+                            <div class="progress-bar bg-danger" role="progressbar" style="width: {% widthratio item.quantity 20 100 %}%"></div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-check-circle text-success fa-3x mb-3 opacity-50"></i>
+                        <p class="text-muted mb-0">All items are well stocked!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="mt-4">
+                    <a href="{% url 'manage_stock' %}?status=low_stock" class="btn btn-primary w-100">View All Inventory</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

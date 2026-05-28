@@ -1,0 +1,132 @@
+{% extends 'base_dealer.html' %}
+{% load static %}
+
+{% block title %}Manage Medicines | PharmaLink{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="page-title mb-1">Manage Medicines</h2>
+                <p class="text-muted">View, update, and manage your medicine selling catalog.</p>
+            </div>
+            <a href="{% url 'add_medicine' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i> Add New Medicine
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" class="form-control bg-light border-0" placeholder="Search by name, manufacturer...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select bg-light border-0">
+                    <option selected>All Categories</option>
+                    <option>Tablets</option>
+                    <option>Syrup</option>
+                    <option>Capsules</option>
+                </select>
+            </div>
+            <div class="col-md-3 text-end">
+                <button class="btn btn-outline-secondary w-100 border-0 bg-light">
+                    <i class="fas fa-filter me-2"></i> More Filters
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Medicines Table -->
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">Product</th>
+                    <th>Category</th>
+                    <th>Manufacturer</th>
+                    <th>Price</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for medicine in medicines %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="d-flex align-items-center">
+                            {% if medicine.image %}
+                                <img src="{{ medicine.image.url }}" class="rounded-3 me-3" width="50" height="50" style="object-fit: cover;" alt="{{ medicine.name }}">
+                            {% else %}
+                                <div class="rounded-3 me-3 bg-light d-flex align-items-center justify-content-center text-primary fw-bold" style="width: 50px; height: 50px;">
+                                    {{ medicine.name|slice:":1"|upper }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ medicine.name }}</h6>
+                                <small class="text-muted">ID: #MED-{{ medicine.id|stringformat:"04d" }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge 
+                            {% if medicine.category == 'tablets' %}badge-soft-primary
+                            {% elif medicine.category == 'capsules' %}badge-soft-warning
+                            {% elif medicine.category == 'syrup' %}badge-soft-success
+                            {% else %}badge-soft-info{% endif %}">
+                            {{ medicine.get_category_display }}
+                        </span>
+                    </td>
+                    <td>{{ medicine.manufacturer }}</td>
+                    <td class="fw-semibold">₹{{ medicine.price }}</td>
+                    <td class="text-end pe-4">
+                        <div class="btn-group">
+                            <a href="#" class="btn btn-sm btn-light text-primary me-2" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="#" class="btn btn-sm btn-light text-danger" title="Delete">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5">
+                        <div class="text-muted">
+                            <i class="fas fa-pills fa-3x mb-3"></i>
+                            <p>No medicines found in your inventory.</p>
+                            <a href="{% url 'add_medicine' %}" class="btn btn-sm btn-primary">Add Your First Medicine</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% if medicines %}
+    <!-- Pagination -->
+    <div class="card-footer bg-transparent border-0 p-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <p class="mb-0 text-muted small">Total: {{ medicines.count }} medicines</p>
+            <nav aria-label="Page navigation">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item disabled"><a class="page-link border-0" href="#"><i class="fas fa-chevron-left"></i></a></li>
+                    <li class="page-item active"><a class="page-link border-0" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link border-0" href="#"><i class="fas fa-chevron-right"></i></a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

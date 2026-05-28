@@ -1,0 +1,97 @@
+{% extends 'base_dealer.html' %}
+{% load static %}
+
+{% block title %}Edit Stock | PharmaLink{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="page-title mb-1">Edit Stock Batch</h2>
+                <p class="text-muted">Modify stock batch information, quantities, or expiration dates.</p>
+            </div>
+            <a href="{% url 'manage_stock' %}" class="btn btn-light">
+                <i class="fas fa-arrow-left me-2"></i> View All Stock
+            </a>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+                <form action="{% url 'edit_stock' stock.id %}" method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <!-- Medicine Selection -->
+                        <div class="col-md-12 mb-4">
+                            <div class="form-group">
+                                <label class="form-label fw-semibold">Select Medicine Product <span class="text-danger">*</span></label>
+                                <select name="medicine" class="form-select bg-light border-0 py-2.5" required>
+                                    {% for medicine in medicines %}
+                                        <option value="{{ medicine.id }}" {% if stock.medicine.id == medicine.id %}selected{% endif %}>
+                                            {{ medicine.name }} (by {{ medicine.manufacturer }})
+                                        </option>
+                                    {% empty %}
+                                        <option value="" disabled>No medicines registered. Please add a medicine first.</option>
+                                    {% endfor %}
+                                </select>
+                                <small class="text-muted">Select the medicine product this stock belongs to.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Batch Number -->
+                        <div class="col-md-6 mb-4">
+                            <div class="form-group">
+                                <label class="form-label fw-semibold">Batch Number <span class="text-danger">*</span></label>
+                                <input type="text" name="batch_number" class="form-control bg-light border-0 py-2.5" placeholder="e.g. BTC-9812A" value="{{ stock.batch_number }}" required>
+                                <small class="text-muted">Enter the manufacturer's batch number for quality tracking.</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Quantity -->
+                        <div class="col-md-6 mb-4">
+                            <div class="form-group">
+                                <label class="form-label fw-semibold">Quantity (Units/Packs) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <input type="number" min="0" name="quantity" class="form-control bg-light border-0 py-2.5" placeholder="e.g. 250" value="{{ stock.quantity }}" required>
+                                    <span class="input-group-text bg-light border-0 text-muted">units</span>
+                                </div>
+                                <small class="text-muted">Enter the total units available in this particular batch.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Manufacturing Date -->
+                        <div class="col-md-6 mb-4">
+                            <div class="form-group">
+                                <label class="form-label fw-semibold">Manufacturing Date</label>
+                                <input type="date" name="manufacturing_date" class="form-control bg-light border-0 py-2.5" value="{{ formatted_mfg }}">
+                                <small class="text-muted">Optional. The date this batch was manufactured.</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Expiry Date -->
+                        <div class="col-md-6 mb-4">
+                            <div class="form-group">
+                                <label class="form-label fw-semibold">Expiry Date <span class="text-danger">*</span></label>
+                                <input type="date" name="expiry_date" class="form-control bg-light border-0 py-2.5" value="{{ formatted_expiry }}" required>
+                                <small class="text-muted">Critical. The date this medicine batch will expire.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'manage_stock' %}" class="btn btn-light px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-5">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

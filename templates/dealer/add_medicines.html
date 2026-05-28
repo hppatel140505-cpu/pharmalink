@@ -1,0 +1,100 @@
+{% extends 'base_dealer.html' %}
+{% load static %}
+
+{% block title %}Add Medicine | PharmaLink{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="page-title mb-1">Add New Medicine</h2>
+                <p class="text-muted">Register a new medicine product to your selling catalog.</p>
+            </div>
+            <a href="{% url 'dealer_dashboard' %}" class="btn btn-light">
+                <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+                <form action="#" method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <!-- Medicine Name -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Medicine Name</label>
+                                <input type="text" name="name" class="form-control" placeholder="e.g. Paracetamol 500mg" required>
+                                <small class="text-muted">Enter the full name of the medicine including strength.</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Category -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Category</label>
+                                <select name="category" class="form-select" required>
+                                    <option value="" selected disabled>Select Category</option>
+                                    <option value="tablets">Tablets</option>
+                                    <option value="capsules">Capsules</option>
+                                    <option value="syrup">Syrup</option>
+                                    <option value="injections">Injections</option>
+                                    <option value="inhalers">Inhalers</option>
+                                    <option value="topical">Topical (Creams/Ointments)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Manufacturer -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Manufacturer (Company)</label>
+                                <input type="text" name="manufacturer" class="form-control" placeholder="e.g. Pfizer, GSK, Cipla" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Base Price -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Base Price (Per Unit)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">₹</span>
+                                    <input type="number" step="0.01" name="price" class="form-control border-start-0" placeholder="0.00" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label class="form-label">Medicine Description</label>
+                        <textarea name="description" class="form-control" rows="4" placeholder="Enter details about the medicine, composition, usage, etc..."></textarea>
+                    </div>
+
+                    <!-- Medicine Image -->
+                    <div class="form-group">
+                        <label class="form-label">Medicine Image</label>
+                        <div class="border rounded-3 p-4 text-center bg-light border-dashed">
+                            <i class="fas fa-image fa-3x text-muted mb-3"></i>
+                            <p class="mb-2">Upload a clear product image</p>
+                            <input type="file" name="image" class="form-control d-none" id="imageUpload">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="document.getElementById('imageUpload').click()">Select Product Image</button>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="reset" class="btn btn-light px-4">Clear Form</button>
+                        <button type="submit" class="btn btn-primary px-5">Register Medicine</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

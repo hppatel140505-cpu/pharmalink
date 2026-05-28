@@ -1,0 +1,191 @@
+{% extends 'base_dealer.html' %}
+{% load static %}
+
+{% block title %}Sales & Revenue Reports | PharmaLink{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="page-title mb-1">Sales & Revenue Reports</h2>
+        <p class="text-muted">Analytics and financial overview of your pharmacy distribution.</p>
+    </div>
+</div>
+
+<!-- Key Metrics Cards -->
+<div class="row g-4 mb-4">
+    <!-- Total Revenue -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 rounded-3">
+            <div class="card-body p-4 position-relative overflow-hidden">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h6 class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.8rem; letter-spacing: 1px;">Total Revenue</h6>
+                        <h2 class="mb-0 fw-bolder text-dark">₹{{ total_revenue|floatformat:2 }}</h2>
+                    </div>
+                    <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success shadow-sm">
+                        <i class="fas fa-wallet fa-2x"></i>
+                    </div>
+                </div>
+                <div class="mt-3 text-muted small">
+                    <span class="text-success fw-bold"><i class="fas fa-arrow-up me-1"></i></span> From {{ completed_orders }} completed orders
+                </div>
+                <!-- Decorative background shape -->
+                <div class="position-absolute text-success" style="opacity: 0.03; right: -20px; bottom: -20px;">
+                    <i class="fas fa-chart-line" style="font-size: 8rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending Revenue -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 rounded-3">
+            <div class="card-body p-4 position-relative overflow-hidden">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h6 class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.8rem; letter-spacing: 1px;">Expected Revenue</h6>
+                        <h2 class="mb-0 fw-bolder text-dark">₹{{ total_pending_revenue|floatformat:2 }}</h2>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 p-3 rounded-circle text-warning shadow-sm">
+                        <i class="fas fa-hourglass-half fa-2x"></i>
+                    </div>
+                </div>
+                <div class="mt-3 text-muted small">
+                    <span class="text-warning fw-bold"><i class="fas fa-clock me-1"></i></span> In pipeline from {{ pending_orders }} pending orders
+                </div>
+                <!-- Decorative background shape -->
+                <div class="position-absolute text-warning" style="opacity: 0.05; right: -20px; bottom: -20px;">
+                    <i class="fas fa-money-bill-wave" style="font-size: 8rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Total Orders -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 rounded-3">
+            <div class="card-body p-4 position-relative overflow-hidden">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h6 class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.8rem; letter-spacing: 1px;">Total Orders Placed</h6>
+                        <h2 class="mb-0 fw-bolder text-dark">{{ total_orders }}</h2>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary shadow-sm">
+                        <i class="fas fa-shopping-cart fa-2x"></i>
+                    </div>
+                </div>
+                <div class="mt-3 text-muted small">
+                    <span class="text-primary fw-bold"><i class="fas fa-chart-pie me-1"></i></span> Lifetime orders processed
+                </div>
+                <!-- Decorative background shape -->
+                <div class="position-absolute text-primary" style="opacity: 0.03; right: -20px; bottom: -20px;">
+                    <i class="fas fa-box-open" style="font-size: 8rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Charts Section -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                <h5 class="fw-bold mb-0">Order Status Distribution</h5>
+            </div>
+            <div class="card-body p-4 d-flex align-items-center justify-content-center">
+                <div style="height: 300px; width: 100%; max-width: 500px;">
+                    <canvas id="orderStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Selling Medicines -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                <h5 class="fw-bold mb-0">Top Selling Medicines</h5>
+            </div>
+            <div class="card-body p-4">
+                {% if top_medicines %}
+                    <ul class="list-group list-group-flush mt-2">
+                        {% for item in top_medicines %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3 border-light">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-light text-primary fw-bold rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 40px; height: 40px; font-size: 0.9rem;">
+                                    {{ forloop.counter }}
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold">{{ item.medicine__name }}</h6>
+                                    <small class="text-muted">{{ item.total_sold }} units sold</small>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span class="fw-bold text-success d-block">₹{{ item.revenue|floatformat:2 }}</span>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-pills fa-3x mb-3 opacity-50"></i>
+                        <p>Not enough sales data yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('orderStatusChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'Pending'],
+                datasets: [{
+                    data: [{{ completed_orders }}, {{ pending_orders }}],
+                    backgroundColor: [
+                        '#10b981', // Success/Completed
+                        '#f59e0b', // Warning/Pending
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            font: {
+                                family: "'Inter', sans-serif",
+                                size: 14,
+                                weight: '500'
+                            },
+                            usePointStyle: true,
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        padding: 12,
+                        titleFont: { family: "'Inter', sans-serif" },
+                        bodyFont: { family: "'Inter', sans-serif" }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

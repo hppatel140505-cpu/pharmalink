@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Dashboard | PharmaLink</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .navbar-custom {
+            background-color: #ffffff;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+        }
+        .navbar-brand {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            color: #4361ee !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Simple Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom mb-4 py-3">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'delivery_dashboard' %}">
+                <i class="fas fa-truck-fast me-2"></i> Delivery Portal
+            </a>
+            <div class="d-flex align-items-center">
+                <span class="me-3 fw-semibold text-muted d-none d-sm-inline">
+                    <i class="fas fa-user-circle me-1"></i> {{ request.user.username }}
+                </span>
+                <a href="{% url 'delivery_logout' %}" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                    <i class="fas fa-sign-out-alt me-1"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0 text-dark">My Deliveries</h2>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="row">
+            <!-- Active Deliveries -->
+            <div class="col-md-12 mb-4">
+                <div class="card shadow-sm border-0" style="border-radius: 15px; overflow: hidden;">
+                    <div class="card-header bg-white border-bottom p-4">
+                        <h5 class="mb-0 fw-bold text-primary"><i class="fas fa-box me-2"></i>Active Deliveries</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if active_orders %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light text-muted small text-uppercase">
+                                    <tr>
+                                        <th class="ps-4 py-3">Order #</th>
+                                        <th class="py-3">Status</th>
+                                        <th class="py-3">Address</th>
+                                        <th class="py-3">Contact</th>
+                                        <th class="pe-4 py-3 text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in active_orders %}
+                                    <tr style="cursor: pointer;" onclick="window.location='{% url 'delivery_order_detail' order.id %}'">
+                                        <td class="ps-4"><strong>#ORD-{{ order.id|stringformat:"04d" }}</strong></td>
+                                        <td>
+                                            <span class="badge rounded-pill px-3 py-2
+                                                {% if order.status == 'prepared' %}bg-primary bg-opacity-10 text-primary
+                                                {% elif order.status == 'out_for_delivery' %}bg-info bg-opacity-10 text-info
+                                                {% endif %}">
+                                                <i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i> {{ order.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td class="text-muted"><i class="fas fa-map-marker-alt me-1 text-danger"></i> {{ order.shipping_address|truncatechars:40 }}</td>
+                                        <td><a href="tel:{{ order.phone }}" class="text-decoration-none"><i class="fas fa-phone-alt me-1 text-success"></i> {{ order.phone }}</a></td>
+                                        <td class="pe-4 text-end">
+                                            <a href="{% url 'delivery_order_detail' order.id %}" class="btn btn-sm btn-light rounded-circle shadow-sm" style="width: 32px; height: 32px; padding: 5px;"><i class="fas fa-chevron-right text-primary"></i></a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-truck fa-3x mb-3 opacity-25"></i>
+                            <p class="mb-0">You have no active deliveries at the moment.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Completed Deliveries -->
+            <div class="col-md-12">
+                <div class="card shadow-sm border-0" style="border-radius: 15px; overflow: hidden;">
+                    <div class="card-header bg-white border-bottom p-4">
+                        <h5 class="mb-0 fw-bold text-success"><i class="fas fa-check-circle me-2"></i>Recent Completed Deliveries</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if completed_orders %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 text-muted">
+                                <thead class="table-light small text-uppercase">
+                                    <tr>
+                                        <th class="ps-4 py-3">Order #</th>
+                                        <th class="py-3">Delivered On</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in completed_orders|slice:":5" %}
+                                    <tr>
+                                        <td class="ps-4">#ORD-{{ order.id|stringformat:"04d" }}</td>
+                                        <td><i class="far fa-clock me-1"></i> {{ order.updated_at|date:"M d, Y h:i A" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4 text-muted">
+                            <p class="mb-0">No completed deliveries yet.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

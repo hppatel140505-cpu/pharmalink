@@ -1,0 +1,159 @@
+{% extends 'shop/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Medicines Procure Catalog | PharmaLink{% endblock %}
+
+{% block dashboard_content %}
+<div class="row">
+        <!-- Sidebar Filters -->
+        <aside class="col-lg-3 d-none d-lg-block">
+            <div class="shop-sidebar">
+                <div class="filter-group">
+                    <h5 class="filter-title">Categories</h5>
+                    <div class="category-list">
+                        <label class="custom-checkbox">
+                            <input type="checkbox" class="me-2" checked> All Medicines
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" class="me-2"> Tablets
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" class="me-2"> Capsules
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" class="me-2"> Syrups
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" class="me-2"> Injections
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" class="me-2"> Personal Care
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h5 class="filter-title">Price Range</h5>
+                    <input type="range" class="form-range" min="0" max="500" step="10">
+                    <div class="d-flex justify-content-between mt-2">
+                        <span class="small text-muted">$0</span>
+                        <span class="small text-muted">$500</span>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h5 class="filter-title">Manufacturer</h5>
+                    <div class="category-list">
+                        <label class="custom-checkbox">
+                            <input type="checkbox" class="me-2"> GlaxoSmithKline
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" class="me-2"> Pfizer
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" class="me-2"> Sun Pharma
+                        </label>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" class="me-2"> Abbott
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary w-100 rounded-pill py-2">Apply Filters</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="col-lg-9">
+            <!-- Sort Bar -->
+            <div class="product-sort-bar">
+                <div class="d-flex align-items-center">
+                    <span class="text-muted small me-3">Showing all {{ medicines|length }} results</span>
+                    <button class="btn btn-sm btn-light d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterSidebar">
+                        <i class="fas fa-filter me-2"></i> Filters
+                    </button>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="text-muted small me-2 d-none d-md-inline">Sort by:</span>
+                    <select class="form-select form-select-sm border-0 bg-light rounded-pill" style="width: 160px;">
+                        <option value="newest">Latest Arrivals</option>
+                        <option value="low">Price: Low to High</option>
+                        <option value="high">Price: High to Low</option>
+                        <option value="popular">Most Popular</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+        <div class="row g-4">
+            {% for medicine in medicines %}
+            <div class="col-xl-4 col-md-6 col-sm-12 animate-fade-in">
+                <div class="card product-grid-card border-0 shadow-sm h-100" style="border-radius: 15px;">
+                    <div class="product-image-box" style="height: 200px; overflow: hidden; background: #f8f9fa; display: flex; align-items: center; justify-content: center; border-radius: 15px 15px 0 0;">
+                        {% if medicine.image %}
+                            <img src="{{ medicine.image.url }}" alt="{{ medicine.name }}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                        {% else %}
+                            <img src="https://via.placeholder.com/150?text=Medicine" alt="No image" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                        {% endif %}
+                    </div>
+                    <div class="card-body d-flex flex-column p-3">
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <span class="badge-category mb-1">{{ medicine.get_category_display }}</span>
+                                    <h6 class="fw-bold mb-0 text-dark">{{ medicine.name }}</h6>
+                                </div>
+                                <button class="btn btn-light rounded-circle p-2 shadow-sm border-0" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="far fa-heart text-danger"></i>
+                                </button>
+                            </div>
+                            <p class="text-muted small mb-3">{{ medicine.manufacturer }}</p>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
+                            <span class="price-tag fw-bold" style="font-size: 1.2rem; color: #2b2d42;">₹{{ medicine.price }}</span>
+                            <a href="{% url 'cart_add' medicine.id %}" class="btn-add-cart d-flex align-items-center justify-content-center text-decoration-none" title="Add to Cart">
+                                <i class="fas fa-plus"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                <h4>No medicines found</h4>
+                <p class="text-muted">Try adjusting your filters or search query.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+            <!-- Pagination (Placeholder) -->
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item disabled"><a class="page-link rounded-circle mx-1 border-0 bg-light" href="#"><i class="fas fa-chevron-left"></i></a></li>
+                    <li class="page-item active"><a class="page-link rounded-circle mx-1 border-0" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link rounded-circle mx-1 border-0 bg-light" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link rounded-circle mx-1 border-0 bg-light" href="#">3</a></li>
+                    <li class="page-item"><a class="page-link rounded-circle mx-1 border-0 bg-light" href="#"><i class="fas fa-chevron-right"></i></a></li>
+                </ul>
+            </nav>
+        </main>
+    </div>
+
+<!-- Mobile Filter Offcanvas -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="filterSidebar">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title fw-bold">Filters</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+        <!-- Reusing filters for mobile -->
+        <div class="filter-group">
+            <h5 class="filter-title">Categories</h5>
+            <!-- ... categories ... -->
+        </div>
+        <!-- ... more filters ... -->
+        <button class="btn btn-primary w-100 rounded-pill py-2 mt-4">Apply Filters</button>
+    </div>
+</div>
+{% endblock %}

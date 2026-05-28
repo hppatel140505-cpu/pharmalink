@@ -1,0 +1,192 @@
+{% extends 'base_shop.html' %}
+{% load static %}
+
+{% block title %}PharmaLink | Your Trusted Online Pharmacy{% endblock %}
+
+{% block extra_css %}{% endblock %}
+
+{% block content %}
+<div class="container">
+    
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="row align-items-center">
+            <div class="col-lg-7 ps-5">
+                <!--    <span class="badge bg-soft-primary px-3 py-2 rounded-pill mb-3">Trusted By Medical Stores</span> -->
+                <h1 class="hero-title">Daily Medicine Supply <br><span class="text-myblue">For Your Pharmacy.</span></h1>
+                <p class="hero-subtitle">Regular supply of tablets, capsules, syrups, injections, surgical products and healthcare essentials for pharmacies and
+                medical stores with reliable service and genuine products.</p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'medicines_list' %}" class="btn btn-primary btn-lg px-4 shadow">Shop Medicines</a>
+                    <a href="#" class="btn btn-outline-dark btn-lg px-4">Upload Prescription</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Signals -->
+    <section class="row g-4 mb-5 pb-5">
+        <div class="col-md-3">
+            <div class="trust-card">
+                <i class="fas fa-shipping-fast trust-icon"></i>
+                <h5 class="fw-bold">Fast Delivery</h5>
+                <p class="text-muted small mb-0">Within 24-48 hours delivery at your doorstep.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="trust-card">
+                <i class="fas fa-shield-alt trust-icon"></i>
+                <h5 class="fw-bold">Genuine Products</h5>
+                <p class="text-muted small mb-0">100% authentic medicines from top brands.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="trust-card">
+                <i class="fas fa-user-md trust-icon"></i>
+                <h5 class="fw-bold">Expert Advice</h5>
+                <p class="text-muted small mb-0">Consult with our licensed pharmacists.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="trust-card">
+                <i class="fas fa-lock trust-icon"></i>
+                <h5 class="fw-bold">Secure Payment</h5>
+                <p class="text-muted small mb-0">Safe and encrypted payment methods.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Categories -->
+    <section class="mb-5 pb-5">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Featured Categories</h2>
+                <p class="text-muted">Browse by your healthcare needs</p>
+            </div>
+            <a href="#" class="btn btn-link text-primary fw-bold text-decoration-none">View All Categories <i class="fas fa-arrow-right ms-2"></i></a>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="category-card">
+                    <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Medicines">
+                    <div class="category-overlay">
+                        <h5 class="mb-1">Medicines</h5>
+                        <p class="small mb-0">Prescription & OTC</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="category-card">
+                    <img src="https://www.shutterstock.com/image-photo/alternative-medicine-herbal-organic-capsule-260nw-2475213879.jpg" alt="Vitamins">
+                    <div class="category-overlay">
+                        <h5 class="mb-1">Vitamins</h5>
+                        <p class="small mb-0">Supplements & Wellness</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="category-card">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVNF7XP9LXjSlTV-QArinMyUOFgIn2OMnM9A&s" alt="Personal Care">
+                    <div class="category-overlay">
+                        <h5 class="mb-1">Personal Care</h5>
+                        <p class="small mb-0">Skin, Hair & Hygiene</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="category-card">
+                    <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Beauty">
+                    <div class="category-overlay">
+                        <h5 class="mb-1">Beauty</h5>
+                        <p class="small mb-0">Cosmetics & Fragrance</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Latest Products -->
+    <section class="mb-5 pb-5">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Featured Products</h2>
+                <p class="text-muted">Top picks for your health</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-light rounded-circle shadow-sm"><i class="fas fa-chevron-left"></i></button>
+                <button class="btn btn-light rounded-circle shadow-sm"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+        <div class="row g-4">
+            <!-- Product Card Loop (Static for demo, would be a for loop in Django) -->
+            {% for medicine in medicines %}
+            <div class="col-lg-3 col-md-6">
+                <div class="medicine-card h-100 p-3">
+                    <div class="medicine-img-container rounded-4 mb-3">
+                        {% if medicine.image %}
+                            <img src="{{ medicine.image.url }}" alt="{{ medicine.name }}">
+                        {% else %}
+                            <img src="https://via.placeholder.com/150?text=Medicine" alt="No image">
+                        {% endif %}
+                    </div>
+                    <div class="card-body p-0">
+                        <span class="badge-category">{{ medicine.get_category_display }}</span>
+                        <h6 class="fw-bold mb-1 text-truncate">{{ medicine.name }}</h6>
+                        <p class="text-muted small mb-3 text-truncate">{{ medicine.manufacturer }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="price-tag">₹{{ medicine.price }}</span>
+                            <a href="{% url 'cart_add' medicine.id %}" class="btn btn-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                                <i class="fas fa-plus px-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <!-- Fallback if no medicines are in DB -->
+            <div class="col-lg-3 col-md-6">
+                <div class="medicine-card h-100 p-3">
+                    <div class="medicine-img-container rounded-4 mb-3">
+                        <img src="https://www.netmeds.com/images/product-v1/150x150/113644/crocin_advance_500mg_tablet_15_s_0.jpg" alt="Crocin">
+                    </div>
+                    <div class="card-body p-0">
+                        <span class="badge-category">Tablets</span>
+                        <h6 class="fw-bold mb-1">Crocin Advance 500mg</h6>
+                        <p class="text-muted small mb-3">GlaxoSmithKline</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="price-tag">$12.50</span>
+                            <button class="btn btn-primary rounded-circle p-2">
+                                <i class="fas fa-plus px-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- ... more placeholder cards ... -->
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- CTA Banner -->
+    <section class="cta-banner">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h2 class="fw-bold mb-3">Download PharmaLink App</h2>
+                <p class="mb-4 opacity-75">Get exclusive offers, health tips, and track your orders on the go. Available for iOS and Android.</p>
+                <div class="d-flex gap-3">
+                    <a href="#" class="btn btn-light btn-lg px-4 d-flex align-items-center">
+                        <i class="fab fa-apple fa-lg me-2"></i> App Store
+                    </a>
+                    <a href="#" class="btn btn-light btn-lg px-4 d-flex align-items-center">
+                        <i class="fab fa-google-play fa-lg me-2"></i> Play Store
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block text-end">
+                <i class="fas fa-mobile-alt" style="font-size: 15rem; transform: rotate(10deg); opacity: 0.2;"></i>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
